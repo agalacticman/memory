@@ -1,0 +1,185 @@
+# Evaluacion Sumativa 2 Programacion ACI1067 / Sebastián Gallardo Quezada
+
+#Planteamiento 1: Sistema de Gestión de Inventario modular; una tienda pequeña que necesita un sistema digital para gestionar su inventario de productos.
+
+def agregar_producto(inventario, codigo, nombre, precio):
+    """
+    Creacion y adición de nuevos productos al inventario y siempre que el código no esté duplicado.
+
+    Parámetros:
+        inventario (list): lista de diccionarios con los productos actuales.
+        codigo (str): Identificador único del producto.
+        nombre (str): Nombre descriptivo del artículo.
+        precio (float): Precio unitario del producto, en pesos "$"
+        
+    Retorna:
+        booleano: True si se agregó, y False si ya existía.
+    """
+
+
+    # Aplicamos revisión de código ya registrado para evitar duplicados
+
+    for item in inventario:
+        if item["codigo"].lower() == codigo.lower():
+            print(f"Error: Ya existe el producto registrado con el código '{codigo}'.")
+            return False
+
+    # Construimos el diccionario del producto con stock inicial 0.
+    nuevo_producto = {
+        "codigo": codigo.strip(),
+        "nombre": nombre.strip(),
+        "precio": precio,
+        "stock": 0
+    }
+    inventario.append(nuevo_producto)
+    return True
+
+def buscar_producto(inventario, criterio, valor):
+    """
+    Filtra y retorna una lista con los productos que coincidan con el criterio otorgado
+    
+    Parametros:
+        inventario (list): Lista de diccionarios de productos
+        criterio (str): Clave por la cual filtrar ('codigo' o 'nombre').
+        valor (str): Texto o codigo que se desea encontrar.
+        
+    Retorna:
+        list: Sublista con los diccionarios de productos coincidentes
+    """
+    encontrados = []
+
+    #Verificamos que el criterio sea una clave valida antes de recorrer
+    if criterio not in ["codigo", "nombre"]:
+        return encontrados
+
+    # Recorrido del catálogo para facilit búsqueda
+    for producto in inventario:
+        dato_producto = str(producto.get(criterio, "")).lower()
+        if valor.strip().lower() in dato_producto:
+            encontrados.append(producto)
+    return encontrados
+
+
+
+def actualizar_stock(inventario, codigo, cantidad):
+    """"
+    Modifica la cantidad de productos existentes.
+    
+    Parametros:
+        inventario (list): LLista de diccionarios de productos.
+        codigo (str): Código del producto a modificar
+        cantidad (int): Nuevo valor del stock
+        
+    Retorna:
+        booleano: True si se actualizó con éxito y False si no existe stock o queda en un valor negativo
+    """
+    for producto in inventario:
+        if producto["codigo"].lower() == codigo.lower():
+            #Evitamos que una operacion deje el inventario con unidades negativas
+            if cantidad < 0:
+                print("¡ERROR!: ¡El Stock no puede ser menor a 0!")
+                return False
+            producto ["stock"] = cantidad
+            return True
+    return False
+
+def mostrar_productos(inventario):
+    """"
+    Muestra en pantalla el listado completo de productos en formato tabular limpio.
+    """
+    # Manejo preventivo en caso de consultar un inventario que aún no tiene registros (alineado para mejor visualización)
+    if not inventario:
+        print("\n==== Inventario vacío ==== \nAún no se han registrado productos en la tienda \n¡Agréguelos en la opción 1 del menu principal!")
+        return
+    print("\n" + "=" * 62)
+    print(f"{'CODIGO':<10} | {'NOMBRE':<25} | {'PRECIO':<12} | {'STOCK':<6}")
+    print("-" * 62)
+    for prod in inventario:
+        print(
+            f"{prod['codigo']:<10} | {prod['nombre']:<25} |"
+            f"${prod['precio']:<11.2f} | {prod['stock']:<6}"
+        )
+    print("=" * 62)
+
+def main():
+    """"
+    Coordina el flujo de navegación por el sistema (con un menu interactivo en consola)
+    """
+    inventario_tienda=[]
+    
+    # Establecemos ciclo principal, hasta que se decida salir
+
+    while True:
+        print("\n\n==== GESTION DE INVENTARIO TRPM ====")
+        print("1. Agregar nuevo producto")
+        print("2. Buscar producto")
+        print("3. Actualizar stock")
+        print("4. MOstrar lista de productos")
+        print("5. Salir")
+
+        opcion = input("Seleccione una opción (1-5):").strip()
+
+        if opcion == "1":
+            codigo = input("Ingrese el código del producto: ").strip()
+            nombre = input("Ingrese el nombre del producto: ").strip()
+
+            #Validación para asegurar precio numerico positivo
+            try:
+                precio = float(input("Ingrese el precio unitario: "))
+                if precio <= 0:
+                    print("¡ERROR!: El precio debe ser mayor a $0")
+                    continue
+            except ValueError:
+                print("¡ERROR!: Debe ingresar un valor válido para el precio")
+                continue
+
+            if agregar_producto(inventario_tienda, codigo, nombre, precio):
+                print(f"==== El producto '{nombre}' ha sido agregado exitosamente (Stock: 0) ====")
+        
+        elif opcion == "2":
+            if not inventario_tienda:
+                print("==== El inventario está vacío, ¡agregue productos si desea buscar! ====")
+                continue
+
+            tipo_busqueda = input("¿Desea buscar por codigo o nombre?").strip().lower()
+            if tipo_busqueda not in ["codigo", "nombre"]:
+                print("==== Criterio no valido. Intente escribiendo 'codigo' o 'nombre' ====")
+                continue
+
+            termino = input(f"Ingrese el {tipo_busqueda} a buscar: ")
+            resultados = buscar_producto(inventario_tienda, tipo_busqueda, termino)
+
+            if resultados:
+                print(f"\nSe encontraron {len(resultados)} coincidencia(s):")
+                mostrar_productos(resultados)
+            else:
+                print(f"==== No se encontraron productos que coincidan con '{termino}' ====")
+
+        elif opcion == "3":
+            codigo_buscar = input("Ingrese el código del producto a actualizar: ").strip()
+            try:
+                nuevo_stock = int(input("Ingrese nuevo stock: "))
+            except ValueError:
+                print("¡ERROR!: La cantidad de stock debe ser un numero entero")
+                continue
+
+            if actualizar_stock(inventario_tienda, codigo_buscar, nuevo_stock):
+                print("\n==== ¡Stock actualizado exitosamente! ====")
+            else:
+                print(f"No fue posile actualizar el producto cod: '{codigo_buscar}'")
+
+        elif opcion == "4":
+            mostrar_productos(inventario_tienda)
+
+        elif opcion == "5":
+            print("\n" + "=" * 40)
+            print("Cerrando sistema, hasta luego\nTRPM, fuera!")
+            print("=" * 40)
+            break
+
+        else:
+            print("\n==== OPCIÓN NO VALIDA ====\nElija entre 1 y 5, por favor.")
+
+#Se asigna punto de entrada
+if __name__ == "__main__":
+    main()
