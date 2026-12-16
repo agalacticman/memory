@@ -1,6 +1,4 @@
-# Evaluacion Sumativa 2 Programacion ACI1067 / Sebastián Gallardo Quezada
-
-#Planteamiento 1: Sistema de Gestión de Inventario modular; una tienda pequeña que necesita un sistema digital para gestionar su inventario de productos.
+#Sistema de Gestión de Inventario modular; una tienda pequeña que necesita un sistema digital para gestionar su inventario de productos.
 
 def agregar_producto(inventario, codigo, nombre, precio):
     """
